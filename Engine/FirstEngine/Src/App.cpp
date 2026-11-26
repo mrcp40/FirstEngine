@@ -22,6 +22,7 @@ void App::Run(const AppConfig& config)
 	auto handle = myWindow.GetWindowHandle();
 	GraphicsSystem::StaticInitialize(handle, false);
 	InputSystem::StaticInitialize(handle);
+	TextureManager::StaticInitialize(L"../../Assets/Textures/");
 
 	// 初始化启动阶段
 	ASSERT(mCurrentState != nullptr, "App: no state is set");
@@ -69,6 +70,7 @@ void App::Run(const AppConfig& config)
 	// 终止所有单例模式实例
 	GraphicsSystem::StaticTerminate();
 	InputSystem::StaticTerminate();
+	TextureManager::StaticTerminate();
 	myWindow.Terminate();
 }
 

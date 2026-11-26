@@ -104,7 +104,6 @@ MeshPC MeshBuilder::CreateCubePC(float size, const Color& color)
 	CreateCubeIndices(mesh.indices);
 	return mesh;
 }
-
 MeshPC MeshBuilder::CreateCubePC(float size)
 {
 	MeshPC mesh;
@@ -144,7 +143,6 @@ MeshPC MeshBuilder::CreateCubePC(float size)
 	};
 	return mesh;
 }
-
 MeshPC MeshBuilder::CreateRectanglePC(float width, float height, float depth)
 {
 	MeshPC mesh;
@@ -168,7 +166,6 @@ MeshPC MeshBuilder::CreateRectanglePC(float width, float height, float depth)
 	CreateCubeIndices(mesh.indices);
 	return mesh;
 }
-
 MeshPC MeshBuilder::CreatePlanePC(int numRows, int numColumns, float spacing, bool horizontal)
 {
 	MeshPC mesh;
@@ -194,7 +191,6 @@ MeshPC MeshBuilder::CreatePlanePC(int numRows, int numColumns, float spacing, bo
 
 	return mesh;
 }
-
 MeshPC MeshBuilder::CreateCylinderPC(int slices, int rings)
 {
 	MeshPC mesh;
@@ -241,7 +237,6 @@ MeshPC MeshBuilder::CreateCylinderPC(int slices, int rings)
 
 	return mesh;
 }
-
 MeshPC MeshBuilder::CreateSpherePC(int slices, int rings, float radius)
 {
 	MeshPC mesh;
@@ -270,7 +265,6 @@ MeshPC MeshBuilder::CreateSpherePC(int slices, int rings, float radius)
 
 	return mesh;
 }
-
 MeshPC MeshBuilder::CreatePyramid(float size)
 {
 	MeshPC mesh;
@@ -292,3 +286,144 @@ MeshPC MeshBuilder::CreatePyramid(float size)
 	return mesh;
 }
 
+
+MeshPX MeshBuilder::CreatePlanePX(int numRows, int numColumns, float spacing, bool horizontal)
+{
+	MeshPX mesh;
+
+	int index = 0;
+
+	const float hpw = static_cast<float>(numRows) * spacing * 0.5f;
+	const float hph = static_cast<float>(numColumns) * spacing * 0.5f;
+	const float uInc = 1.0f / static_cast<float>(numColumns);
+	const float vInc = -1.0f / static_cast<float>(numRows);
+	float w = -hpw;
+	float h = -hph;
+	float u = 0.0f;
+	float v = 1.0f;
+	for (int r = 0; r <= numRows; ++r)
+	{
+		for (int c = 0; c <= numColumns; ++c)
+		{
+			Math::Vector3 pos = (horizontal) ? Math::Vector3(w, 0.0f, h) : Math::Vector3(w, h, 0.0f);
+			mesh.vertices.push_back({ pos,{u,v} });
+			w += spacing;
+			u += uInc;
+		}
+		w = -hpw;
+		h += spacing;
+		u = 0.0f;
+		v += vInc;
+	}
+	CreatePlaneIndices(mesh.indices, numRows, numColumns);
+
+	return mesh;
+}
+MeshPX MeshBuilder::CreateSpherePX(int slices, int rings, float radius)
+{
+	MeshPX mesh;
+
+	int index = 0;
+	const float vertRotation = (Math::Constants::Pi / static_cast<float>(rings));
+	const float horzRotation = (Math::Constants::TwoPi / static_cast<float>(slices));
+
+	const float uStep = 1.0f / static_cast<float>(slices);
+	const float vStep = 1.0f / static_cast<float>(rings);
+
+	for (int r = 0; r <= rings; ++r)
+	{
+		float ring = static_cast<float>(r);
+		float phi = ring * vertRotation;
+		for (int s = 0; s <= slices; ++s)
+		{
+			float slice = static_cast<float>(s);
+			float rotation = slice * horzRotation;
+			float u = uStep * slice;
+			float v = vStep * ring;
+			mesh.vertices.push_back({ {
+					radius * sin(rotation) * sin(phi),
+					radius * cos(phi),
+					radius * cos(rotation) * sin(phi)},
+					{u,v} });
+		}
+	}
+	CreatePlaneIndices(mesh.indices, rings, slices);
+
+	return mesh;
+}
+
+MeshPX MeshBuilder::CreateCubePX(float size)
+{
+	MeshPX mesh;
+	const float hs = size * 0.5f;
+
+	
+	struct Face { Math::Vector3 c, v, u; };
+	const Face faces[] = {
+		{ { 0.0f, 0.0f, -hs }, {  1.0f, 0.0f,  0.0f }, { 0.0f, 1.0f,  0.0f } }, // front
+		{ { 0.0f, 0.0f,  hs }, { -1.0f, 0.0f,  0.0f }, { 0.0f, 1.0f,  0.0f } }, // back
+		{ {  hs, 0.0f, 0.0f }, {  0.0f, 0.0f,  1.0f }, { 0.0f, 1.0f,  0.0f } }, // right
+		{ { -hs, 0.0f, 0.0f }, {  0.0f, 0.0f, -1.0f }, { 0.0f, 1.0f,  0.0f } }, // left
+		{ { 0.0f,  hs, 0.0f }, {  1.0f, 0.0f,  0.0f }, { 0.0f, 0.0f,  1.0f } }, // top
+		{ { 0.0f, -hs, 0.0f }, {  1.0f, 0.0f,  0.0f }, { 0.0f, 0.0f, -1.0f } }, // bottom
+	};
+
+	for (const Face& f : faces)
+	{
+		const Math::Vector3 bL = f.c - f.v * hs - f.u * hs;
+		const Math::Vector3 tL = f.c - f.v * hs + f.u * hs;
+		const Math::Vector3 tR = f.c + f.v * hs + f.u * hs;
+		const Math::Vector3 bR = f.c + f.v * hs - f.u * hs;
+
+		const uint32_t base = static_cast<uint32_t>(mesh.vertices.size());
+
+		mesh.vertices.push_back({ bL, { 0.0f, 1.0f } });
+		mesh.vertices.push_back({ tL, { 0.0f, 0.0f } });
+		mesh.vertices.push_back({ tR, { 1.0f, 0.0f } });
+		mesh.vertices.push_back({ bR, { 1.0f, 1.0f } });
+
+		mesh.indices.push_back(base + 0);
+		mesh.indices.push_back(base + 1);
+		mesh.indices.push_back(base + 2);
+
+		mesh.indices.push_back(base + 0);
+		mesh.indices.push_back(base + 2);
+		mesh.indices.push_back(base + 3);
+	}
+
+	return mesh;
+}
+
+// skybox
+MeshPX MeshBuilder::CreateSkySpherePX(int slices, int rings, float radius)
+{
+	MeshPX mesh;
+
+	int index = 0;
+	const float vertRotation = (Math::Constants::Pi / static_cast<float>(rings));
+	const float horzRotation = (Math::Constants::TwoPi / static_cast<float>(slices));
+
+	const float uStep = 1.0f / static_cast<float>(slices);
+	const float vStep = 1.0f / static_cast<float>(rings);
+
+	for (int r = 0; r <= rings; ++r)
+	{
+		float ring = static_cast<float>(r);
+		float phi = ring * vertRotation;
+		for (int s = 0; s <= slices; ++s)
+		{
+			float slice = static_cast<float>(s);
+			float rotation = slice * horzRotation;
+			float u = uStep * slice;
+			float v = vStep * ring;
+			mesh.vertices.push_back({ {
+					radius * cos(rotation) * sin(phi),
+					radius * cos(phi),
+					radius * sin(rotation) * sin(phi)},
+					{u,v} });
+		}
+	}
+	CreatePlaneIndices(mesh.indices, rings, slices);
+
+	return mesh;
+}
