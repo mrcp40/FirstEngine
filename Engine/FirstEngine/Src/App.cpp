@@ -22,7 +22,9 @@ void App::Run(const AppConfig& config)
 	auto handle = myWindow.GetWindowHandle();
 	GraphicsSystem::StaticInitialize(handle, false);
 	InputSystem::StaticInitialize(handle);
+	DebugUI::StaticInitialize(handle,false,true);
 	TextureManager::StaticInitialize(L"../../Assets/Textures/");
+	SimpleDraw::StaticInitialize(10000);
 
 	// ³õÊ¼»¯Æô¶¯½×¶Î
 	ASSERT(mCurrentState != nullptr, "App: no state is set");
@@ -57,8 +59,10 @@ void App::Run(const AppConfig& config)
 
 		GraphicsSystem* gs = GraphicsSystem::Get();
 		gs->BeginRender();
-		mCurrentState->Render();
-		mCurrentState->DebugUI();
+			mCurrentState->Render();
+			DebugUI::BeginRender();
+				mCurrentState->DebugUI();
+			DebugUI::EndRender();
 		gs->EndRender();
 	}
 #endif
@@ -71,6 +75,8 @@ void App::Run(const AppConfig& config)
 	GraphicsSystem::StaticTerminate();
 	InputSystem::StaticTerminate();
 	TextureManager::StaticTerminate();
+	DebugUI::StaticTerminate();
+	SimpleDraw::StaticTerminate();
 	myWindow.Terminate();
 }
 
