@@ -21,6 +21,13 @@ void GameState::Render()
 {
 
 }
+
+bool gMyBool = false;
+int gMyInt = 0;
+float gMyFloat = 0.0f;
+Math::Vector3 gMyVec3 = Math::Vector3::Zero;
+Color gMyColor = Colors::White;
+
 enum class Shape
 {
 	None,
@@ -34,19 +41,21 @@ enum class Shape
 
 const char* gShapeNames[] =
 {
-	"None"
-	"AABB"
-	"AABBFilled"
-	"Sphere"
-	"GroundPlane"
-	"GroundCircle"
+	"None",
+	"AABB",
+	"AABBFilled",
+	"Sphere",
+	"GroundPlane",
+	"GroundCircle",
 	"Transform"
 };
 Shape gCurrentShape = Shape::None;
+float gGroundPlaneSize = 10.0f;
 void GameState::DebugUI() 
 {
 	ImGui::Begin("Debug",nullptr,ImGuiWindowFlags_AlwaysAutoResize);
 
+	ImGui::ColorEdit4("Color", &gMyColor.r);
 	int currentShape = (int)gCurrentShape;
 	if (ImGui::Combo("Shape", &currentShape, gShapeNames, std::size(gShapeNames)))
 	{
@@ -54,7 +63,15 @@ void GameState::DebugUI()
 	}
 	if (gCurrentShape == Shape::GroundPlane)
 	{
-		ImGui::DragFloat("Size",,)
+		ImGui::DragFloat("PlaneSize", &gGroundPlaneSize, 1.0f, 1.0f, 100.0f);
+	}
+	if (gCurrentShape == Shape::GroundCircle)
+	{
+		ImGui::DragFloat("Radius", &gMyFloat, 0.1f, 0.0f, 3.0f);
+	}
+	if (gCurrentShape == Shape::Sphere)
+	{
+		ImGui::DragFloat("Radius", &gMyFloat, 0.1f, 0.0f, 3.0f);
 	}
 	ImGui::End();
 
@@ -64,27 +81,27 @@ void GameState::DebugUI()
 		break;
 	case Shape::AABB:
 	{
-		SimpleDraw::AddAABB({ -2.0f,-2.0f,-2.0f }, { 2.0f,2.0f,2.0f }, Colors::Red);
+		SimpleDraw::AddAABB({ -2.0f,-2.0f,-2.0f }, { 2.0f,2.0f,2.0f }, gMyColor);
 	}
 		break;
 	case Shape::AABBFilled:
 	{
-		SimpleDraw::AddFilledAABB({ -2.0f,-2.0f,-2.0f }, { 2.0f,2.0f,2.0f }, Colors::Red);
+		SimpleDraw::AddFilledAABB({ -2.0f,-2.0f,-2.0f }, { 2.0f,2.0f,2.0f }, gMyColor);
 	}
 		break;
 	case Shape::Sphere:
 	{
-		SimpleDraw::AddSphere(30, 30, 1.0f, Colors::Teal);
+		SimpleDraw::AddSphere(30, 30, gMyFloat, gMyColor);
 	}
 		break;
 	case Shape::GroundPlane:
 	{
-		SimpleDraw::AddGroundPlane(10.0f, Colors::White);
+		SimpleDraw::AddGroundPlane(gGroundPlaneSize, gMyColor);
 	}
 		break;
 	case Shape::GroundCircle:
 	{
-		SimpleDraw::AddGroundCircle(30, 1.0f, Colors::Aqua);
+		SimpleDraw::AddGroundCircle(30, gMyFloat, gMyColor);
 	}
 		break;
 	case Shape::Transform:
@@ -95,7 +112,7 @@ void GameState::DebugUI()
 	default:
 		break;
 	}
-
+	SimpleDraw::Render(mCamera);
 }
 void GameState::UpdateCamera(float deltaTime)
 {

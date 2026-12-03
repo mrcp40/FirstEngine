@@ -95,7 +95,7 @@ namespace
 		mMeshBuffer.Render();
 
 		mMeshBuffer.SetTopology(MeshBuffer::Topology::Lines);
-		mMeshBuffer.Update(mFaceVertices.get(), mFaceVetexCount);
+		mMeshBuffer.Update(mLineVertices.get(), mLineVetexCount);
 		mMeshBuffer.Render();
 		mLineVetexCount = 0;
 		mFaceVetexCount = 0;
@@ -194,7 +194,7 @@ void SimpleDraw::AddFilledAABB(float minX, float minY, float minZ, float maxX, f
 	AddFace(tlb, tlf, blf, color);
 
 }
-void SimpleDraw::AddSphere(uint32_t slices, uint32_t rings, float radius, const Color& color, const Math::Vector3& origin = Math::Vector3::Zero)
+void SimpleDraw::AddSphere(uint32_t slices, uint32_t rings, float radius, const Color& color, const Math::Vector3& origin)
 {
 	Math::Vector3 v0 = Math::Vector3::Zero;
 	Math::Vector3 v1 = Math::Vector3::Zero;
@@ -242,7 +242,7 @@ void SimpleDraw::AddGroundPlane(float size, const Color& color)
 		AddLine({ -hs,0.0f,i - hs }, { hs,0.0f,i - hs }, color);
 	}
 }
-void SimpleDraw::AddGroundCircle(uint32_t slices, float radius, const Color& color, const Math::Vector3& origin = Math::Vector3::Zero)
+void SimpleDraw::AddGroundCircle(uint32_t slices, float radius, const Color& color, const Math::Vector3& origin )
 {
 	Math::Vector3 v0 = Math::Vector3::Zero;
 	Math::Vector3 v1 = Math::Vector3::Zero;
@@ -279,5 +279,5 @@ void SimpleDraw::AddTransform(const Math::Matrix4& matrix)
 }
 void SimpleDraw::Render(const Camera& camera)
 {
-
+	sInstance->Render(camera);
 }
